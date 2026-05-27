@@ -195,48 +195,87 @@
         }
 
         function addSphere() {
+            const color = Math.random() * 0xffffff;
+            const metalness = Math.random();
+            const roughness = Math.random();
             const geometry = new THREE.SphereGeometry(0.5, 32, 32);
             const material = new THREE.MeshStandardMaterial({
-                color: Math.random() * 0xffffff,
-                metalness: Math.random(),
-                roughness: Math.random()
+                color: color,
+                metalness: metalness,
+                roughness: roughness
             });
             const sphere = new THREE.Mesh(geometry, material);
-            sphere.position.set(
-                (Math.random() - 0.5) * 4,
-                (Math.random() - 0.5) * 4,
-                (Math.random() - 0.5) * 2
-            );
+            const posX = (Math.random() - 0.5) * 4;
+            const posY = (Math.random() - 0.5) * 4;
+            const posZ = (Math.random() - 0.5) * 2;
+            sphere.position.set(posX, posY, posZ);
             sphere.castShadow = true;
             scene.add(sphere);
             objects.push(sphere);
+
+            if (typeof pendo !== 'undefined') {
+                pendo.track("object_added_to_scene", {
+                    objectType: "sphere",
+                    objectColor: Math.floor(color).toString(16),
+                    objectMetalness: metalness.toFixed(2),
+                    objectRoughness: roughness.toFixed(2),
+                    positionX: posX.toFixed(2),
+                    positionY: posY.toFixed(2),
+                    positionZ: posZ.toFixed(2),
+                    totalObjectCount: objects.length
+                });
+            }
         }
 
         function addCube() {
+            const color = Math.random() * 0xffffff;
+            const metalness = Math.random();
+            const roughness = Math.random();
             const geometry = new THREE.BoxGeometry(1, 1, 1);
             const material = new THREE.MeshStandardMaterial({
-                color: Math.random() * 0xffffff,
-                metalness: Math.random(),
-                roughness: Math.random()
+                color: color,
+                metalness: metalness,
+                roughness: roughness
             });
             const cube = new THREE.Mesh(geometry, material);
-            cube.position.set(
-                (Math.random() - 0.5) * 4,
-                (Math.random() - 0.5) * 4,
-                (Math.random() - 0.5) * 2
-            );
+            const posX = (Math.random() - 0.5) * 4;
+            const posY = (Math.random() - 0.5) * 4;
+            const posZ = (Math.random() - 0.5) * 2;
+            cube.position.set(posX, posY, posZ);
             cube.castShadow = true;
             scene.add(cube);
             objects.push(cube);
+
+            if (typeof pendo !== 'undefined') {
+                pendo.track("object_added_to_scene", {
+                    objectType: "cube",
+                    objectColor: Math.floor(color).toString(16),
+                    objectMetalness: metalness.toFixed(2),
+                    objectRoughness: roughness.toFixed(2),
+                    positionX: posX.toFixed(2),
+                    positionY: posY.toFixed(2),
+                    positionZ: posZ.toFixed(2),
+                    totalObjectCount: objects.length
+                });
+            }
         }
 
         function changeColors() {
             objects.forEach(obj => {
                 obj.material.color.setHex(Math.random() * 0xffffff);
             });
+
+            if (typeof pendo !== 'undefined') {
+                pendo.track("scene_colors_randomized", {
+                    objectCount: objects.length
+                });
+            }
         }
 
         function resetScene() {
+            const objectCountBeforeReset = objects.length;
+            const cameraZoomLevel = camera.position.z;
+
             objects.forEach(obj => {
                 scene.remove(obj);
                 obj.geometry.dispose();
@@ -247,6 +286,13 @@
             camera.position.z = 5;
             targetRotationX = 0;
             targetRotationY = 0;
+
+            if (typeof pendo !== 'undefined') {
+                pendo.track("scene_reset", {
+                    objectCountBeforeReset: objectCountBeforeReset,
+                    cameraZoomLevel: cameraZoomLevel.toFixed(2)
+                });
+            }
         }
 
         function onMouseDown(e) {
